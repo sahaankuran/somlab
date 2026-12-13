@@ -29,11 +29,12 @@ An offline-ready, browser-based interactive **Strength of Materials (SOM) Virtua
   - **Data: Individual (by Roll No)** — each roll number (`23UME001`, `24UME001`, etc.) gets its own specimen properties (about ±3–8% around handbook values) plus repeatable instrument scatter.
   - **Data: Group / Class Code** — enter the Group/Class Code given by your teacher (`G1`, `CLASS-2026`, etc.). Everyone using the same code gets the exact same specimen data while keeping their own Name, Roll No, and saved browser records.
   - **Data: Same Textbook Data for All** — everyone gets the exact same standard textbook nominal dataset.
-- **Student mode** (sidebar checkbox, ON by default): calculated answers are hidden. They show as `____` in the worked steps, as "(calculate)" in the observation table, as blurred readouts and as blank cells in the printed sheet. Raw readings (loads, extensions, dial readings, strains) stay visible. In student mode the tensile test plots the raw **Load–Extension** diagram, as a real UTM records it. Untick the box to show all answers (teacher / demonstration mode).
+- **Student mode** (sidebar checkbox, ON by default): calculated answers are hidden. They show as `____` in the worked steps, as "(calculate)" in the observation table, as blurred readouts and as blank cells in the printed sheet. Raw readings (loads, extensions, dial readings, strains) stay visible. In student mode the tensile test plots the raw **Load–Extension** diagram, as a real UTM records it. The box is **locked ON**: students cannot untick it by themselves.
+- **Answer-release code:** after the students have finished their calculations, the teacher gives them a short code (e.g. `ABC-DEF`). They type it under Student Details → *Answer-release code* → **Unlock**; the Student mode box can then be unticked to check their results. A code works only for the data it was issued for (that group / class code, that roll number, or the textbook data) and only on the day it was issued. Changing the roll number, group code or data option locks Student mode again.
 - **Saved readings**: recorded readings are kept in the browser (per roll number) when you switch experiments or reload the page. Use **Clear** to delete them.
 - **Printed lab sheet** now has Name, Roll No, Date and Instructor's Signature at the top.
 
-Note: student mode deters copying but is not secure, because anyone can untick the box or read the page source. Use it for practice and lab records, not for graded exams.
+Note: student mode deters copying but is not exam-grade security, because a determined student could read the page source. Use it for practice and lab records, not for graded exams.
 
 ## Teacher Tools
 

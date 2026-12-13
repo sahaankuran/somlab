@@ -1131,6 +1131,33 @@ table.obs-table {
   gap: 6px;
   cursor: pointer;
 }
+.release-row {
+  display: flex;
+  gap: 6px;
+}
+.release-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+.release-btn {
+  background: #1d4ed8;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.release-btn:hover {
+  background: #1e40af;
+}
+.student-toggle input:disabled + * ,
+.student-toggle:has(input:disabled) {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
 .student-note {
   font-size: 0.72rem;
   color: #94a3b8;

@@ -213,6 +213,11 @@
   const stuBatch = document.getElementById("stuBatch");
   const stuMode = document.getElementById("stuMode");
   const stuNote = document.getElementById("stuNote");
+  const releaseRow = document.getElementById("releaseRow");
+  const stuRelease = document.getElementById("stuRelease");
+  const btnRelease = document.getElementById("btnRelease");
+  const releaseNote = document.getElementById("releaseNote");
+  let releaseMsg = "";
 
   function refreshStudentUI() {
     const st = Lab.student;
@@ -223,7 +228,17 @@
     stuDataMode.value = mode;
     stuBatch.hidden = mode !== "group";
     stuBatch.value = st.batchCode || "";
+    // Student mode stays locked ON unless the teacher's answer-release code is in force for this data today
+    Lab.enforceStudentMode();
+    const released = Lab.releaseValid();
     stuMode.checked = Boolean(st.studentMode);
+    stuMode.disabled = !released;
+    releaseRow.hidden = released;
+    releaseNote.textContent = releaseMsg || (released
+      ? "Answers unlocked by your teacher for today. Untick Student mode to check your results."
+      : "Student mode is locked. When you have finished your calculations, your teacher can give you an answer-release code to check them.");
+    releaseNote.style.color = released ? "#86efac" : "";
+    releaseMsg = "";
 
     if (mode === "standard") {
       stuNote.textContent = "Same standard textbook specimen for the entire class.";
@@ -283,7 +298,29 @@
     Lab.student.batchCode = code;
     applyStudentChange();
   });
-  stuMode.addEventListener("change", () => { Lab.student.studentMode = stuMode.checked; applyStudentChange(); });
+  stuMode.addEventListener("change", () => {
+    if (!Lab.releaseValid()) {
+      stuMode.checked = true; // locked until the teacher releases the answers
+      return;
+    }
+    Lab.student.studentMode = stuMode.checked;
+    applyStudentChange();
+  });
+  function submitRelease() {
+    const result = Lab.tryRelease(stuRelease.value);
+    if (result) {
+      stuRelease.value = "";
+      releaseMsg = result === "teacher"
+        ? "Teacher code accepted: answers unlocked for any data today."
+        : "Code accepted: answers unlocked for your data today. Untick Student mode to check your results.";
+      refreshStudentUI();
+    } else {
+      releaseNote.textContent = "This code is not valid for your data today. Check your roll no. / group code and the data option above.";
+      releaseNote.style.color = "#fca5a5";
+    }
+  }
+  btnRelease.addEventListener("click", submitRelease);
+  stuRelease.addEventListener("keydown", (e) => { if (e.key === "Enter") submitRelease(); });
   window.addEventListener("beforeprint", refreshStudentUI);
   refreshStudentUI();
 

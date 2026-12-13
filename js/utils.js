@@ -37,6 +37,54 @@
     return student.sharedData ? (student.batchCode || "").trim().toUpperCase() : rollKey();
   }
 
+  // ---------- Answer release: only the teacher can let students untick Student mode ----------
+  // The teacher portal (teacher.html, kept off student computers) gives a short code that is valid
+  // only for one specimen data set (group / class code, roll number, or textbook data) and only on one day.
+  const REL_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const TEACHER_SEED = "*ANY-DATA*";
+  function dayStamp(d) {
+    d = d || new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function releaseSeedLabel(seed) { return String(seed || "").trim().toUpperCase() || "TEXTBOOK"; }
+  function releaseCode(seed, day) {
+    const base = `SOMLAB-RELEASE|${seed === TEACHER_SEED ? seed : releaseSeedLabel(seed)}|${day || dayStamp()}`;
+    let out = "";
+    for (let i = 0; i < 6; i++) out += REL_ALPHA[Math.floor(hash01(base + "|" + i) * REL_ALPHA.length)];
+    return out.slice(0, 3) + "-" + out.slice(3);
+  }
+  function teacherCode(day) { return releaseCode(TEACHER_SEED, day); }
+  function normCode(c) { return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function releaseValid() {
+    const r = student.release;
+    if (!r || r.day !== dayStamp()) return false;
+    return r.seed === TEACHER_SEED || r.seed === releaseSeedLabel(specimenSeedKey());
+  }
+  function tryRelease(code) {
+    const c = normCode(code);
+    const day = dayStamp();
+    if (!c) return null;
+    if (c === normCode(releaseCode(specimenSeedKey(), day))) {
+      student.release = { seed: releaseSeedLabel(specimenSeedKey()), day };
+      saveStudent();
+      return "data";
+    }
+    if (c === normCode(teacherCode(day))) {
+      student.release = { seed: TEACHER_SEED, day };
+      saveStudent();
+      return "teacher";
+    }
+    return null;
+  }
+  // Student mode can be off only while a valid release is in force (same data, same day)
+  function enforceStudentMode() {
+    if (!student.studentMode && !releaseValid()) {
+      student.studentMode = true;
+      saveStudent();
+    }
+  }
+  enforceStudentMode();
+
   // Deterministic per-student (or shared-batch) variation: same seed always gives the same value.
   // Without a seed (no roll number, or shared mode with no batch code) the nominal (textbook) value is returned.
   function vary(key, base, pct) {
@@ -643,7 +691,7 @@
                   .join("")}
               </div>
               ${cfg.summaryNote && !student.studentMode ? `<div class="status-banner ok" style="margin-top:10px;">${cfg.summaryNote}</div>` : ""}
-              ${student.studentMode ? `<div class="status-banner warn" style="margin-top:10px;">Student mode: final answers are hidden (____). Work them out from your readings. Your teacher can switch student mode off from the sidebar.</div>` : ""}
+              ${student.studentMode ? `<div class="status-banner warn" style="margin-top:10px;">Student mode: final answers are hidden (____). Work them out from your readings. When you have finished, your teacher can give an answer-release code (sidebar) so you can check your results.</div>` : ""}
             </div>
           </div>
         </div>
@@ -693,6 +741,14 @@
     student,
     saveStudent,
     keyState,
+    dayStamp,
+    releaseCode,
+    teacherCode,
+    releaseSeedLabel,
+    releaseValid,
+    tryRelease,
+    enforceStudentMode,
+    specimenSeedKey,
     vary,
     scatter,
     roundTo,
